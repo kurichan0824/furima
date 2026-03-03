@@ -17,7 +17,6 @@ class ItemController extends Controller
         $keyword = $request->get('q');
         $selectedCategoryId = $request->get('category');
 
-        // マイリストタブ（いいねした商品だけ）
         if ($tab === 'mylist') {
             if (!auth()->check()) {
                 $items = collect();
@@ -41,7 +40,6 @@ class ItemController extends Controller
                 $items = $query->orderByDesc('created_at')->get();
             }
         } else {
-            // 通常の一覧（自分が出品した商品は除外）
             $query = Item::query()->with('condition');
 
             if (auth()->check()) {
@@ -96,10 +94,8 @@ class ItemController extends Controller
             'image'        => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        // 画像保存（返り値は "items/xxxx.jpg" のようなパス）
         $path = $request->file('image')->store('items', 'public');
 
-        // ログインユーザーに紐づけて商品作成（user_id が自動で入る）
         $item = $request->user()->items()->create([
             'name'         => $validated['name'],
             'brand'        => $validated['brand'],
@@ -109,7 +105,6 @@ class ItemController extends Controller
             'image'        => $path,
         ]);
 
-        // カテゴリは多対多なので中間テーブルに紐付け
         if (!empty($validated['category_ids'])) {
             $item->categories()->attach($validated['category_ids']);
         }

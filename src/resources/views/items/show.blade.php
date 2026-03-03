@@ -38,24 +38,27 @@
 
         <hr style="margin: 16px 0;">
 
-        {{-- いいね --}}
-        <div style="margin-bottom: 20px;">
-            <span style="margin-right: 8px;">いいね {{ $item->likes->count() }}</span>
+        <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 14px; color: #4b5563;">いいね {{ $item->likes->count() }}</span>
             @auth
                 @if($item->isLikedBy(auth()->id()))
                     <form action="{{ route('likes.destroy', $item) }}" method="POST" style="display: inline;">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" style="background: #e53e3e; color: white; border: none; padding: 4px 12px; cursor: pointer; border-radius: 4px;">いいね解除</button>
+                        <button type="submit" style="background: transparent; border: none; padding: 0; cursor: pointer;">
+                            <img src="{{ asset('assets/ハートロゴ_ピンク.png') }}" alt="いいね解除" style="width: 24px; height: 24px;">
+                        </button>
                     </form>
                 @else
                     <form action="{{ route('likes.store', $item) }}" method="POST" style="display: inline;">
                         @csrf
-                        <button type="submit" style="background: #3182ce; color: white; border: none; padding: 4px 12px; cursor: pointer; border-radius: 4px;">いいね</button>
+                        <button type="submit" style="background: transparent; border: none; padding: 0; cursor: pointer;">
+                            <img src="{{ asset('assets/ハートロゴ_デフォルト.png') }}" alt="いいね" style="width: 24px; height: 24px;">
+                        </button>
                     </form>
                 @endif
             @else
-                <span style="color: #888;">（いいねするにはログインしてください）</span>
+                <span style="color: #888; font-size: 12px;">（いいねするにはログインしてください）</span>
             @endauth
         </div>
 
@@ -76,7 +79,6 @@
 
         <hr style="margin: 24px 0;">
 
-        {{-- コメント一覧 --}}
         <h3 style="margin: 0 0 12px 0;">コメント（{{ $item->comments->count() }}）</h3>
         @forelse($item->comments as $comment)
             <div style="border-bottom: 1px solid #eee; padding: 12px 0;">
@@ -88,7 +90,6 @@
             <p style="color: #888;">まだコメントはありません。</p>
         @endforelse
 
-        {{-- コメント投稿フォーム（ログイン時のみ） --}}
         @auth
             <div style="margin-top: 20px;">
                 <form action="{{ route('comments.store', $item) }}" method="POST">

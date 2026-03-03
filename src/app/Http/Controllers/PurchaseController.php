@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Models\Purchase;
 use Illuminate\Http\Request;
+use Stripe\Stripe;
+use Stripe\Checkout\Session as StripeSession;
 
 class PurchaseController extends Controller
 {
@@ -23,7 +25,6 @@ class PurchaseController extends Controller
 
         $user = auth()->user();
 
-        // 送付先住所はセッションに保存されたものがあればそれを優先し、なければプロフィールの住所を初期値とする
         $addressData = session($this->addressSessionKey($item), [
             'postal_code' => $user->postal_code,
             'address'     => $user->address,
@@ -38,10 +39,6 @@ class PurchaseController extends Controller
         ]);
     }
 
-    /**
-     * 購入を確定する
-     * 住所・支払い方法を保存し、商品を売り切れにする
-     */
     public function store(Request $request, Item $item)
     {
         if ($item->user_id === auth()->id()) {
@@ -60,21 +57,41 @@ class PurchaseController extends Controller
             'postal_code.regex' => '郵便番号は123-4567の形式で入力してください。',
         ]);
 
-        Purchase::create([
-            'user_id'        => auth()->id(),
-            'item_id'        => $item->id,
-            'payment_method' => $validated['payment_method'],
-            'postal_code'    => $validated['postal_code'],
-            'address'        => $validated['address'],
-            'building'       => $validated['building'] ?? null,
+        
+        session([
+            $this->purchaseSessionKey($item) => [
+                'payment_method' => $validated['payment_method'],
+                'postal_code'    => $validated['postal_code'],
+                'address'        => $validated['address'],
+                'building'       => $validated['building'] ?? null,
+            ],
         ]);
 
-        $item->update(['is_sold' => true]);
+        // Stripe Checkout セッションを作成
+        Stripe::setApiKey(config('services.stripe.secret'));
 
-        // 使い終わった住所情報はセッションから削除
-        session()->forget($this->addressSessionKey($item));
+        $paymentMethodTypes = $validated['payment_method'] === 'card'
+            ? ['card']
+            : ['konbini'];
 
-        return redirect()->route('items.index')->with('success', '購入が完了しました。');
+        $session = StripeSession::create([
+            'payment_method_types' => $paymentMethodTypes,
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => 'jpy',
+                    'product_data' => [
+                        'name' => $item->name,
+                    ],
+                    'unit_amount' => $item->price,
+                ],
+                'quantity' => 1,
+            ]],
+            'mode' => 'payment',
+            'success_url' => route('purchases.complete', $item) . '?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('purchases.create', $item),
+        ]);
+
+        return redirect($session->url);
     }
 
     /**
@@ -129,10 +146,53 @@ class PurchaseController extends Controller
     }
 
     /**
+     * Stripe 決済成功後に呼ばれ、購入を確定する
+     */
+    public function complete(Request $request, Item $item)
+    {
+        if ($item->user_id === auth()->id()) {
+            return redirect()->route('items.show', $item)->with('error', '自分の出品商品は購入できません。');
+        }
+        if ($item->is_sold) {
+            return redirect()->route('items.show', $item)->with('error', 'この商品は売り切れです。');
+        }
+
+        $data = session($this->purchaseSessionKey($item));
+
+        if (!$data) {
+            return redirect()->route('purchases.create', $item)->with('error', '購入情報が見つかりませんでした。もう一度やり直してください。');
+        }
+
+        Purchase::create([
+            'user_id'        => auth()->id(),
+            'item_id'        => $item->id,
+            'payment_method' => $data['payment_method'],
+            'postal_code'    => $data['postal_code'],
+            'address'        => $data['address'],
+            'building'       => $data['building'] ?? null,
+        ]);
+
+        $item->update(['is_sold' => true]);
+
+        session()->forget($this->addressSessionKey($item));
+        session()->forget($this->purchaseSessionKey($item));
+
+        return view('purchases.complete');
+    }
+
+    /**
      * 住所情報をセッションに保存する際のキー
      */
     protected function addressSessionKey(Item $item): string
     {
         return 'purchase_address_item_' . $item->id;
+    }
+
+    /**
+     * 決済に使用する購入情報をセッションに保存する際のキー
+     */
+    protected function purchaseSessionKey(Item $item): string
+    {
+        return 'purchase_data_item_' . $item->id;
     }
 }

@@ -64,6 +64,9 @@
         </div>
 
         <div style="margin-top: 24px;">
+            <p style="margin-bottom: 12px; font-size: 14px; color: #555;">
+                「購入する」を押すと、選択した支払い方法で Stripe の決済画面に移動します。
+            </p>
             <button type="submit" style="padding: 12px 24px; background: #3182ce; color: white; border: none; cursor: pointer;">
                 購入する
             </button>

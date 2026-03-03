@@ -4,7 +4,6 @@
 <div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
     <h1>商品一覧</h1>
 
-    {{-- タブ切り替え（通常一覧 / マイリスト） --}}
     <div style="margin-bottom: 12px;">
         <a href="{{ route('items.index', ['q' => request('q')]) }}" style="margin-right: 16px; {{ request('tab') !== 'mylist' ? 'font-weight: bold;' : '' }}">すべて</a>
         @auth
@@ -12,7 +11,6 @@
         @endauth
     </div>
 
-    {{-- カテゴリ絞り込み --}}
     <div style="margin-bottom: 20px; padding: 12px; background: #f5f5f5; border-radius: 4px;">
         <span style="margin-right: 8px; font-weight: bold;">カテゴリ：</span>
         <a href="{{ route('items.index', ['tab' => request('tab'), 'q' => request('q')]) }}" style="margin-right: 12px; {{ !request('category') ? 'font-weight: bold;' : '' }}">すべて</a>

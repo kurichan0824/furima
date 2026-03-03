@@ -6,9 +6,12 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Requests\LoginRequest;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
@@ -20,7 +23,6 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
     }
 
     /**
@@ -28,22 +30,39 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // 会員登録・プロフィール更新・パスワード更新などで使用する処理クラスをFortifyに登録
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        // ログイン画面として使用するビューを指定
         Fortify::loginView(function () {
-            // resources/views/auth/login.blade.php を返す
             return view('auth.login');
         });
 
-        // 会員登録画面として使用するビューを指定
+        Fortify::authenticateUsing(function (Request $request) {
+            $loginRequest = LoginRequest::createFrom($request)
+                ->setContainer(app())
+                ->setRedirector(app('redirect'));
+            $loginRequest->validateResolved();
+
+            $user = User::where('email', $request->email)->first();
+
+            if ($user &&
+                Hash::check($request->password, $user->password) &&
+                $user->hasVerifiedEmail()
+            ) {
+                return $user;
+            }
+
+            return null;
+        });
+
         Fortify::registerView(function () {
-            // resources/views/auth/register.blade.php を返す
             return view('auth.register');
+        });
+
+        Fortify::verifyEmailView(function () {
+            return view('auth.verify-email');
         });
 
         RateLimiter::for('login', function (Request $request) {
