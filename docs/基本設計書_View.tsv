@@ -1,0 +1,15 @@
+View（基本設計書シート用）
+画面名称	bladeファイル名
+商品一覧画面（トップ画面）	items/index.blade.php
+会員登録画面	auth/register.blade.php
+ログイン画面	auth/login.blade.php
+商品詳細画面	items/show.blade.php
+商品購入画面	purchases/create.blade.php
+送付先住所変更画面	purchases/address.blade.php
+商品出品画面	items/create.blade.php
+プロフィール画面	mypage/index.blade.php
+プロフィール編集画面（設定画面）	mypage/profile.blade.php
+出品した商品一覧	mypage/selling.blade.php
+購入した商品一覧	mypage/purchased.blade.php
+いいねした商品一覧	mypage/liked.blade.php
+共通レイアウト	layouts/app.blade.php

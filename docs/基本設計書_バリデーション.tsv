@@ -1,0 +1,25 @@
+バリデーション（基本設計書シート用）
+バリデーションファイル名	フォーム	ルール
+RegisterRequest.php	ユーザー名	入力必須、20文字以内
+RegisterRequest.php	メールアドレス	入力必須、メール形式
+RegisterRequest.php	パスワード	入力必須、8文字以上
+RegisterRequest.php	確認用パスワード	入力必須、8文字以上、「パスワード」との一致
+LoginRequest.php	メールアドレス	入力必須、メール形式
+LoginRequest.php	パスワード	入力必須
+CommentRequest.php（コントローラ内）	商品コメント	入力必須、最大文字数255
+PurchaseController（コントローラ内）	支払い方法	選択必須（コンビニ/カード）
+PurchaseController（コントローラ内）	郵便番号	入力必須、ハイフンあり8文字
+PurchaseController（コントローラ内）	住所	入力必須
+PurchaseController（コントローラ内）	建物名	任意
+MypageController（コントローラ内）	プロフィール画像	拡張子jpeg/png/jpg/gif（任意）
+MypageController（コントローラ内）	ユーザー名	入力必須、255文字以内
+MypageController（コントローラ内）	メールアドレス	入力必須、メール形式
+MypageController（コントローラ内）	郵便番号	ハイフンあり8文字（任意）
+MypageController（コントローラ内）	住所	任意
+MypageController（コントローラ内）	建物名	任意
+ItemController（コントローラ内）	商品名	入力必須
+ItemController（コントローラ内）	商品説明	入力必須
+ItemController（コントローラ内）	商品画像	アップロード必須、jpeg/png/jpg/gif/svg
+ItemController（コントローラ内）	商品のカテゴリー	任意、複数選択可
+ItemController（コントローラ内）	商品の状態	選択必須
+ItemController（コントローラ内）	商品価格	入力必須、数値型、1円以上

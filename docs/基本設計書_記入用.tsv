@@ -1,0 +1,24 @@
+Route,Controller（基本設計書シート用 - コピーしてスプレッドシートに貼り付け）
+画面名称	パス	メソッド	ルート先コントローラー	アクション	認証必須	説明
+商品一覧画面（トップ画面）	/	GET	ItemController	index	不要	商品一覧ページ
+商品一覧画面（トップ画面）_マイリスト	/?tab=mylist	GET	ItemController	index	不要	いいねした商品一覧
+会員登録画面	/register	GET	Fortify	-	不要	会員登録
+ログイン画面	/login	GET	Fortify	-	不要	ログイン
+商品詳細画面	/item/{item_id}	GET	ItemController	show	不要	商品詳細表示
+商品購入画面	/purchase/{item_id}	GET	PurchaseController	create	必須	購入確認
+商品購入画面	/purchase/{item_id}	POST	PurchaseController	store	必須	購入確定
+住所変更ページ	/purchase/address/{item_id}	GET	PurchaseController	editAddress	必須	送付先住所変更画面表示
+住所変更ページ	/purchase/address/{item_id}	POST	PurchaseController	updateAddress	必須	送付先住所更新
+商品出品画面	/sell	GET	ItemController	create	必須	出品フォーム表示
+商品出品	/items	POST	ItemController	store	必須	商品登録
+プロフィール画面	/mypage	GET	MypageController	index	必須	マイページトップ
+プロフィール編集画面	/mypage/profile	GET	MypageController	profile	必須	プロフィール編集画面
+プロフィール編集画面	/mypage/profile	POST	MypageController	updateProfile	必須	プロフィール更新
+プロフィール画面_購入した商品一覧	/mypage?page=buy	GET	MypageController	index	必須	購入した商品一覧
+プロフィール画面_出品した商品一覧	/mypage?page=sell	GET	MypageController	index	必須	出品した商品一覧
+出品した商品一覧	/mypage/selling	GET	MypageController	selling	必須	出品した商品一覧
+購入した商品一覧	/mypage/purchased	GET	MypageController	purchased	必須	購入した商品一覧
+いいねした商品一覧	/mypage/liked	GET	MypageController	liked	必須	いいねした商品一覧
+いいね	/items/{item}/like	POST	LikeController	store	必須	いいね登録
+いいね解除	/items/{item}/like	DELETE	LikeController	destroy	必須	いいね解除
+コメント	/items/{item}/comments	POST	CommentController	store	必須	コメント投稿

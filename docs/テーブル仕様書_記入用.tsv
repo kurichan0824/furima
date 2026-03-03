@@ -1,0 +1,65 @@
+No.	テーブル名	カラム名	型	PRIMARY KEY	UNIQUE KEY	NOT NULL	FOREIGN KEY
+1	usersテーブル			
+		id	unsigned bigint	○		○	
+		name	varchar(255)		○	
+		email	varchar(255)		○	○	
+		email_verified_at	timestamp			
+		password	varchar(255)		○	
+		profile_image	varchar(255)			
+		postal_code	varchar(8)			
+		address	varchar(255)			
+		building	varchar(255)			
+		remember_token	varchar(100)			
+		created_at	timestamp			
+		updated_at	timestamp			
+2	conditionsテーブル			
+		id	unsigned bigint	○		○	
+		name	varchar(255)		○	
+		created_at	timestamp			
+		updated_at	timestamp			
+3	categoriesテーブル			
+		id	unsigned bigint	○		○	
+		name	varchar(255)		○	
+		created_at	timestamp			
+		updated_at	timestamp			
+4	itemsテーブル			
+		id	unsigned bigint	○		○	
+		user_id	unsigned bigint		○	users(id)
+		condition_id	unsigned bigint		○	conditions(id)
+		name	varchar(255)		○	
+		brand	varchar(255)			
+		description	text		○	
+		price	integer		○	
+		image	varchar(255)		○	
+		is_sold	boolean		○	
+		created_at	timestamp			
+		updated_at	timestamp			
+5	item_categoryテーブル			
+		id	unsigned bigint	○		○	
+		item_id	unsigned bigint		○	items(id)
+		category_id	unsigned bigint		○	categories(id)
+		created_at	timestamp			
+		updated_at	timestamp			
+6	likesテーブル			
+		id	unsigned bigint	○		○	
+		user_id	unsigned bigint		○	users(id)
+		item_id	unsigned bigint		○	items(id)
+		created_at	timestamp			
+		updated_at	timestamp			
+7	commentsテーブル			
+		id	unsigned bigint	○		○	
+		user_id	unsigned bigint		○	users(id)
+		item_id	unsigned bigint		○	items(id)
+		content	varchar(255)		○	
+		created_at	timestamp			
+		updated_at	timestamp			
+8	purchasesテーブル			
+		id	unsigned bigint	○		○	
+		user_id	unsigned bigint		○	users(id)
+		item_id	unsigned bigint		○	items(id)
+		payment_method	varchar(255)		○	
+		postal_code	varchar(8)		○	
+		address	varchar(255)		○	
+		building	varchar(255)			
+		created_at	timestamp			
+		updated_at	timestamp			

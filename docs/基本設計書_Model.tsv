@@ -1,0 +1,9 @@
+Model（基本設計書シート用）
+モデルファイル名	説明
+User	Laravel標準構成に基づき作成。プロフィール用カラム（郵便番号・住所・建物名・プロフィール画像）を追加
+Item	商品管理。User、Condition、Category、Like、Comment、Purchaseとリレーション
+Condition	商品の状態（新品・中古など）
+Category	カテゴリ
+Purchase	購入情報。User、Itemとリレーション
+Like	いいね。User、Itemとリレーション
+Comment	コメント。User、Itemとリレーション
